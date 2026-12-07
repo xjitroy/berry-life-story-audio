@@ -45,3 +45,12 @@
 ```
 
 এটি অডিও ও ছবির সম্পর্ক বোঝানোর নমুনা; বিদ্যমান Android অডিও ম্যানিফেস্টে `stories[]`-এ আলাদা `storyId` + `language` row লাগে। ছবি-মাত্র বা যৌথ Release চালু করার আগে Android-এ ছবি schema, download এবং fallback সংযোগ পরীক্ষা করতে হবে। Public-to-private credential access বা উৎস কোডের লিংক দরকার নেই।
+
+## Android release contract
+
+- **প্রথম release:** `berry-audio-v1`; `berry-audio-pack-v1.json` ও `berry-visual-packs-v1.json` দুটির `schema: 1` এবং `edition: 1`। পরের release-এ edition ও tag একই নতুন নম্বরে বাড়াতে হবে। Draft-এ সব ফাইল যাচাই করার পরেই প্রকাশ করে Latest করুন।
+- Audio manifest: `stories[]`-এর প্রতিটি row একটি `storyId` ও `language`-এর জন্য। সঙ্গের ফাইল `berry-<sha256>.m4a`; একই ID-এর `bn`, `hi`, `en` আলাদা রেকর্ডিং।
+- Visual manifest: `stories[]`-এ প্রতি গল্পে `storyId`, `sha256`, `bytes`; সঙ্গের ফাইল `berry-visual-<sha256>.zip`। ZIP-এর root-এ `berry-still-index-v1.tsv` এবং `berry-still/<sha256>.webp`। TSV শুরু `BERRY-STILLS-V1`, তারপর ট্যাব দিয়ে ID, preview duration (ms), frame time (ms), path, SHA-256। WebP 288×432। তিন ভাষাই একই ছবির প্যাক ব্যবহার করতে পারে। ছবির প্যাক না থাকলে অডিও ও ক্যাপশন রাখা যায়।
+- বিদ্যমান অ্যাপের তালিকার বাইরে নতুন গল্প যোগ করলে, audio manifest-এ `storyText: {bytes, sha256}` এবং `berry-text-<sha256>.json` দিন। JSON array-এর row-এ `id`, `wave`, `sequence`, এবং `lines: {bn: [...], hi: [...], en: [...]}`। শুধু সেই লেখা দিন যা পাবলিক করার অনুমতি আছে।
+- নতুন edition-এ সম্পূর্ণ বর্তমান দুই তালিকা ও সেই তালিকায় উল্লেখ করা সব ফাইল থাকতে হবে। রিলিজের মধ্যে পুরোনো ফাইলের নাম অপরিবর্তিত রাখুন; একই SHA থাকলে অ্যাপ cache পুনরায় ব্যবহার করতে পারে। পুরোনো tag রেখে দিন।
+- Signed-out অবস্থায় `releases/latest/download` থেকে দুই JSON এবং নির্দিষ্ট tag থেকে একটি করে audio ও visual asset খুলে যাচাই করুন। এর আগে কোনো release-কে লাইভ বলবেন না।
