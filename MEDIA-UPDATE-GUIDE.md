@@ -1,56 +1,39 @@
-# Berry Life media update guide / মিডিয়া আপডেট
-এই রিপোটি শুধু মিডিয়া রিলিজের তালিকা ও নির্দেশিকার জন্য। এখানে গেমের সোর্স, APK signing key, GitHub token, Drive-এর private link, বা প্রকাশের অনুমতি না থাকা অডিও/ছবি দেবেন না। Public রিপোতে যোগ করা Release asset যে কেউ ডাউনলোড করতে পারে। প্রকাশের অনুমতি না থাকলে নিচের প্রস্তুতি ও যাচাই পর্যন্ত থামুন।
+# Berry Life: অডিও ও ছবি আপডেট
 
-## আগে ঠিক করুন কোনটা বদলাবে
-| কাজ | কী বদলাবেন | কী অপরিবর্তিত থাকবে |
-|---|---|---|
-| শুধু অডিও | ওই storyId ও ভাষার অডিও, SHA-256, byte count, duration ও আনুষঙ্গিক cue | অন্য ভাষা ও ছবির সেট |
-| শুধু ছবি | ওই storyId-এর WebP ও ছবির ক্রম বা সময় | অডিও, তার ফাইলের SHA এবং শোনার হিসাব |
-| অডিও ও ছবি একসঙ্গে | নতুন অডিও ও ছবির তালিকা; তিন ভাষার সময় আবার মেলান | একই গল্পের storyId ও পূর্বের শোনার হিসাব |
-| নতুন গল্প | নতুন স্থায়ী storyId, releaseWave ও sequence; bn/hi/en অডিও এবং শেয়ার করা ছবি | আগের গল্প, ভাষার পছন্দ ও শোনার ইতিহাস |
+**কোথায় আপলোড করবেন:** [এই রিপোর Releases](https://github.com/xjitroy/berry-life-story-audio/releases) → Release Assets। Commit, Issues বা গেমের প্রাইভেট রিপোতে মিডিয়া দেবেন না। এই রিপোর Release Assets পাবলিক: অনুমোদিত অডিও, ছবি ও প্রয়োজনীয় ক্যাপশন ছাড়া সোর্স, APK, signing key, token বা private Drive link দেবেন না।
 
-এক গল্পের তিন ভাষা: **bn**, **hi**, **en**। অডিও আলাদা; ছবি একই হতে পারে। অডিও বদলালে ছবির cue আবার পরীক্ষা করুন। ছবি-মাত্র আপডেটে নতুন অডিও বানানো বাধ্যতামূলক নয়। একই ফাইলের SHA-256 বদলায়নি মানে অ্যাপের cache থেকে সেটি পুনরায় ব্যবহার করা যাবে।
+## আগে একটি বর্তমান উদাহরণ নিন
 
-## ম্যানুয়ালি
-1. মালিকের অনুমোদিত অডিও ও ছবি নিয়ে আলাদা কাজের ফোল্ডারে রাখুন। গল্পের নম্বর থেকে সরাসরি ID অনুমান করবেন না; দুই রাউন্ডে একই সংখ্যার গল্প আলাদা।
-2. অডিও Release Assets: `berry-audio-pack-v1.json`, `berry-story-catalog-v1.json`, এবং ম্যানিফেস্টে উল্লেখ করা `berry-<sha256>.m4a`। পুরোনো সীমা: সর্বোচ্চ 90 s ও 2,000,000 bytes প্রতি ট্র্যাক; নতুন player ভিন্ন সীমা সমর্থন না করলে তা মেনে চলুন। MP3-কে শুধু নাম বদলে M4A করবেন না।
-3. ছবি 2:3 WebP। গল্পের মাঝখানে গল্পের চরিত্র; শুরু, শিক্ষা ও শেষে শেয়ার করা ঠাকুমার ছবি। নতুন রাউন্ডে প্রায় 3 s অন্তর। প্রকৃত অডিওর cue জানা থাকলে ভাষাভেদে সময়তালিকা দিন; না থাকলে preview বলে চিহ্নিত করুন।
-4. প্রকাশের অনুমতি থাকলে GitHub **Releases → Draft a new release**। উদাহরণ: `berry-audio-v2` হলে `edition: 2`। ম্যানিফেস্ট ও তার উল্লেখ করা সব অডিও Assets হিসেবে যোগ করুন, Commit বা Issue-তে নয়। Draft অবস্থায় সংখ্যা ও নাম মেলান। অনুমোদনের পর Publish। ছবির প্যাক Public করতে আলাদা অনুমতি দরকার।
-5. পুরোনো রিলিজ মুছবেন না। ভুল হলে আগের ভালো assets ও mapping দিয়ে **আরও বড় edition**-এ নতুন রিলিজ করুন; সংখ্যায় পিছিয়ে গেলে অ্যাপ সেটি নাও নিতে পারে।
+[প্রথম লাইভ রিলিজ](https://github.com/xjitroy/berry-life-story-audio/releases/tag/berry-audio-v1)-এ ১০০টি গল্পের ৩০০টি রেকর্ডিং (বাংলা, হিন্দি, ইংরেজি) ও ৩২টি গল্পের ছবির প্যাক আছে। পরের আপডেটের ভিত্তি হিসেবে **বর্তমান Latest**-এর অডিও ও ছবির দুটি manifest ডাউনলোড করুন:
+- [অডিও manifest](https://github.com/xjitroy/berry-life-story-audio/releases/latest/download/berry-audio-pack-v1.json)
+- [ছবির manifest](https://github.com/xjitroy/berry-life-story-audio/releases/latest/download/berry-visual-packs-v1.json)
 
-## AI এজেন্ট দিয়ে
-এজেন্টকে দিন: অনুমোদিত ইনপুট ফাইল, বদলানোর গল্পের ID/ভাষা, গন্তব্য, বর্তমান edition, এবং প্রকাশের অনুমতি আছে কি না। নির্দেশ:
-> আগের তালিকার সঙ্গে মিলিয়ে শুধু প্রয়োজনীয় অংশ বদলাও। আগে লোকালি ম্যানিফেস্ট বানিয়ে missing/duplicate story-language pair, ফাইলের SHA, আকার, আসল format, duration ও cue পরীক্ষা করো। ISO ভাষা, গল্পের ID ও পূর্বের history অক্ষত রাখো। অনুমোদন বা Release write access না থাকলে dry-run রিপোর্ট ও প্রস্তুত প্যাক দাও, কিন্তু Publish কোরো না। অ্যাপে token রেখো না।
+এগুলোই অ্যাপের আসল ফরম্যাট। Manifest-এর নামের `v1` হচ্ছে schema, edition নয়; নাম দুটি পরের রিলিজেও একই থাকবে।
 
-## Mapping নমুনা (dummy, সরাসরি আপলোড করবেন না)
-```json
-{
-  "storyId": "round03-001",
-  "releaseWave": 3,
-  "sequence": 1,
-  "audio": {
-    "bn": {"asset":"berry-<sha256>.m4a","durationMs":61000,"bytes":485420,"sha256":"<sha256>"},
-    "hi": {"asset":"berry-<sha256>.m4a","durationMs":59400,"bytes":472960,"sha256":"<sha256>"},
-    "en": {"asset":"berry-<sha256>.m4a","durationMs":63000,"bytes":501280,"sha256":"<sha256>"}
-  },
-  "visual": {
-    "aspect":"2:3",
-    "timing":"preview-not-cue-aligned",
-    "frames":[
-      {"atMs":0,"asset":"shared-grandma/welcome.webp","sha256":"<sha256>"},
-      {"atMs":3000,"asset":"round03-001/001.webp","sha256":"<sha256>"}
-    ]
-  }
-}
-```
+## কী বদলাবেন
 
-এটি অডিও ও ছবির সম্পর্ক বোঝানোর নমুনা; বিদ্যমান Android অডিও ম্যানিফেস্টে `stories[]`-এ আলাদা `storyId` + `language` row লাগে। ছবি-মাত্র বা যৌথ Release চালু করার আগে Android-এ ছবি schema, download এবং fallback সংযোগ পরীক্ষা করতে হবে। Public-to-private credential access বা উৎস কোডের লিংক দরকার নেই।
+| আপডেট | করণীয় |
+|---|---|
+| শুধু অডিও | একই `storyId`-এর নির্দিষ্ট `bn`, `hi` বা `en` row আপডেট করুন। নতুন অডিওর SHA-256, byte count, duration ও প্রযোজ্য timing ঠিক করুন। ছবি ও অন্য ভাষা রাখুন। |
+| শুধু ছবি | একই `storyId`-এর ছবির ZIP ও visual row বদলান। অডিওর row ও ক্যাপশন অপরিবর্তিত রাখুন। |
+| অডিও ও ছবি | একই ID দিয়ে দুই manifest বদলান। তিন ভাষায় ছবি ও অডিওর timing মিলিয়ে দেখুন। |
+| নতুন গল্প | আগে ব্যবহার হয়নি এমন স্থায়ী ID দিন। তিনটি ভাষার অডিও এবং অ্যাপে আগে না থাকা গল্পের টেক্সট যোগ করুন। ছবি প্রস্তুত না হলে পরে একই ID-তে দিতে পারবেন। |
 
-## Android release contract
+ID শুধু গল্পের নম্বর নয়: দুই রাউন্ডের একই নম্বর একই গল্প নাও হতে পারে। বিদ্যমান গল্পের ID বজায় রাখলে অ্যাপের শোনার হিসাব সেই গল্পের সঙ্গেই থাকে।
 
-- **প্রথম release:** `berry-audio-v1`; `berry-audio-pack-v1.json` ও `berry-visual-packs-v1.json` দুটির `schema: 1` এবং `edition: 1`। পরের release-এ edition ও tag একই নতুন নম্বরে বাড়াতে হবে। Draft-এ সব ফাইল যাচাই করার পরেই প্রকাশ করে Latest করুন।
-- Audio manifest: `stories[]`-এর প্রতিটি row একটি `storyId` ও `language`-এর জন্য। সঙ্গের ফাইল `berry-<sha256>.m4a`; একই ID-এর `bn`, `hi`, `en` আলাদা রেকর্ডিং।
-- Visual manifest: `stories[]`-এ প্রতি গল্পে `storyId`, `sha256`, `bytes`; সঙ্গের ফাইল `berry-visual-<sha256>.zip`। ZIP-এর root-এ `berry-still-index-v1.tsv` এবং `berry-still/<sha256>.webp`। TSV শুরু `BERRY-STILLS-V1`, তারপর ট্যাব দিয়ে ID, preview duration (ms), frame time (ms), path, SHA-256। WebP 288×432। তিন ভাষাই একই ছবির প্যাক ব্যবহার করতে পারে। ছবির প্যাক না থাকলে অডিও ও ক্যাপশন রাখা যায়।
-- বিদ্যমান অ্যাপের তালিকার বাইরে নতুন গল্প যোগ করলে, audio manifest-এ `storyText: {bytes, sha256}` এবং `berry-text-<sha256>.json` দিন। JSON array-এর row-এ `id`, `wave`, `sequence`, এবং `lines: {bn: [...], hi: [...], en: [...]}`। শুধু সেই লেখা দিন যা পাবলিক করার অনুমতি আছে।
-- নতুন edition-এ সম্পূর্ণ বর্তমান দুই তালিকা ও সেই তালিকায় উল্লেখ করা সব ফাইল থাকতে হবে। রিলিজের মধ্যে পুরোনো ফাইলের নাম অপরিবর্তিত রাখুন; একই SHA থাকলে অ্যাপ cache পুনরায় ব্যবহার করতে পারে। পুরোনো tag রেখে দিন।
-- Signed-out অবস্থায় `releases/latest/download` থেকে দুই JSON এবং নির্দিষ্ট tag থেকে একটি করে audio ও visual asset খুলে যাচাই করুন। এর আগে কোনো release-কে লাইভ বলবেন না।
+## ফোন বা কম্পিউটার থেকে ম্যানুয়ালি
+
+1. শুধু অনুমোদিত মিডিয়া নিন। আগের edition-এর দুই manifest ও সেগুলিতে উল্লেখিত অপরিবর্তিত assets রাখুন। পুরোনো বা বাদ না দেওয়া গল্পের entry সরাবেন না।
+2. নতুন রেকর্ডিং আসল AAC/M4A হিসেবে export করুন, শুধু MP3-এর নাম বদলাবেন না। বর্তমান schema-তে প্রতি ট্র্যাকে সর্বোচ্চ 90 সেকেন্ড ও 2,000,000 bytes রাখুন। নতুন ফাইলের SHA-256 ও byte count বের করুন (কম্পিউটারে `sha256sum file.m4a` এবং `wc -c < file.m4a`)। পুরো ৬৪-অক্ষরের lowercase SHA দিয়ে ফাইলের নাম `berry-<sha256>.m4a` দিন। পুরোনো manifest থেকে ওই ভাষার একটি row কপি করে তার ID, language, SHA, size ও duration ঠিক করুন।
+3. ছবি: 288×432 WebP, প্রায় ২–৩ সেকেন্ডে একটি। চরিত্রের চেহারা স্থির রাখুন; মাঝখানে দৃশ্য ও চরিত্র, শুরু/শেষে ঠাকুমা। আগের একটি visual ZIP খুলে ফরম্যাট অনুসরণ করুন। Root-এ `berry-still-index-v1.tsv`, প্রথম লাইন `BERRY-STILLS-V1`; প্রতি frame row-এ ট্যাব দিয়ে ID, preview duration (ms), frame time (ms), path ও SHA-256। ফাইল `berry-still/<sha256>.webp`। ZIP-এর নিজস্ব SHA/bytes দিয়ে visual `stories[]`-এ `storyId`, `sha256`, `bytes` দিন; asset `berry-visual-<sha256>.zip`। একই প্যাক তিন ভাষায় চলতে পারে; কণ্ঠ বদলালে দৃশ্যের timing আবার পরীক্ষা করুন।
+4. অ্যাপে আগে না থাকা গল্পের জন্য অডিও manifest-এ `storyText: {"bytes": …, "sha256": "…"}` এবং Release Asset `berry-text-<sha256>.json` দিন। এই JSON একটি array; প্রতি গল্পের row: `{"id":"YOUR-STABLE-ID","wave":3,"sequence":1,"lines":{"bn":["বাংলা লাইন"],"hi":["हिंदी पंक्ति"],"en":["English line"]}}`। আগের external টেক্সট এন্ট্রিও ধরে রাখুন। `storyId` এবং টেক্সটের `id` হুবহু এক হবে। এই উদাহরণে placeholder আছে; সরাসরি প্রকাশ করবেন না।
+5. **Releases → Draft a new release**। বর্তমান edition যদি 1 হয়, ট্যাগ `berry-audio-v2` এবং দুই manifest-এ `edition: 2`, `schema: 1`। নতুন রিলিজে পূর্ণ manifest ও সেগুলো যে **সব** asset নির্দেশ করে তা দিন, পুরোনো অপরিবর্তিত ফাইলসহ। শুধু নতুন ফাইল দিলে নতুন tag-এ আগের গল্পের download 404 হতে পারে। [GitHub-এর রিলিজ নির্দেশিকা](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)।
+6. Draft-এ missing/duplicate গল্প-ভাষা, ফাইলের exact নাম, SHA ও bytes, duration এবং visually সঠিক গল্পের ছবি মেলান। তারপর অনুমোদন নিয়ে **Publish release** করে **Latest** করুন, prerelease নয়। প্রকাশের পরে লগ-আউট বা Incognito-তে দুই Latest manifest, একটি পরিবর্তিত অডিও, একটি ছবির ZIP (যদি থাকে), এবং আগের একটি অডিও ডাউনলোড করে পরীক্ষা করুন। শেষে ফোনে অ্যাপ খুলে গল্প চালান। প্রকাশের আগেই আগের ট্যাগ বা working assets মুছবেন না।
+
+## AI এজেন্টকে দেওয়ার জন্য
+
+> শুধু `xjitroy/berry-life-story-audio`-এর বর্তমান Latest-এর ওপর কাজ করো। ইনপুট, storyId, ভাষা ও কী বদলাবে সেটা আমি দেব। আগের তালিকা ধরে নতুন edition প্রস্তুত করো। নতুন ও অপরিবর্তিত সব referenced asset মজুত আছে কি না, আসল AAC/WebP format, SHA-256, bytes, duration, ID/ভাষার uniqueness, ZIP index এবং ক্যাপশন/ছবি matching পরীক্ষা করো। Before/after-এ কত অডিও ও visual pack, কী বদলেছে, কী অনুপস্থিত তা দেখাও। আগে dry-run বা GitHub draft পর্যন্ত যাও; প্রকাশের অনুমতি না থাকলে Publish কোরো না। Plugin-এ Release upload না থাকলে সেই সীমা জানাও এবং upload-ready folder দাও। অন্য রিপো, গেমের সোর্স, APK বা অ্যাকাউন্ট সেটিংস বদলাবে না।
+
+## অ্যাপ কীভাবে পায় এবং ভুল হলে কী করবেন
+
+সামঞ্জস্যপূর্ণ অ্যাপ Latest manifest দেখে নির্বাচিত ভাষার অডিও এবং সেই ID-এর ছবির প্যাক প্রয়োজনমতো আনে। SHA একই থাকলে আগে যাচাই করা cache আবার ব্যবহার করতে পারে। ছবির প্যাক না থাকলে গল্পের অডিও ও ক্যাপশন চলতে পারে। একই schema-তে নতুন মিডিয়ার জন্য APK আবার বানাতে হয় না। ভুল edition প্রকাশ হলে আগের ভালো assets ও mapping দিয়ে **আরও বড় edition** প্রকাশ করুন; শুধু Latest পুরোনো সংখ্যায় নামাবেন না, কিছু ডিভাইস সেটি উপেক্ষা করতে পারে।
